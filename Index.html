@@ -1,2 +1,422 @@
-# viviani.kons
-Web yang membantu mengatasi masalah kamu
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Web bimbingan dan konseling: profil konselor, materi layanan, materi PSBK, jadwal dan pendaftaran konseling.">
+<title>Vivikons · Bimbingan dan Konseling</title>
+<style>
+  /* ===== WARNA: ubah di sini ===== */
+  :root{
+    --utama:#0f766e; --utama-tua:#115e59; --aksen:#f59e0b;
+    --latar:#f4faf8; --kartu:#ffffff; --teks:#1f2937; --redup:#5b6673; --garis:#d8e8e4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--latar);color:var(--teks);line-height:1.65}
+  a{color:var(--utama)}
+  .wadah{max-width:1040px;margin:0 auto;padding:0 18px}
+
+  header{position:sticky;top:0;background:var(--kartu);border-bottom:1px solid var(--garis);z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+  .logo{font-weight:800;font-size:1.3rem;color:var(--utama);text-decoration:none}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav a{text-decoration:none;color:var(--teks);padding:8px 14px;border-radius:99px;font-weight:600;font-size:.95rem}
+  nav a:hover{background:#e3f2ee}
+  nav a.aktif{background:var(--utama);color:#fff}
+
+  .halaman{display:none;padding:36px 0 56px;scroll-margin-top:140px}
+  .halaman.aktif{display:block}
+  h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.2;color:var(--utama-tua)}
+  h2{font-size:1.6rem;color:var(--utama-tua);margin-bottom:8px}
+  h3{font-size:1.1rem;margin:14px 0 6px;color:var(--utama-tua)}
+  .pengantar{color:var(--redup);max-width:640px;margin-bottom:24px}
+  ul,ol{padding-left:22px}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:18px;padding:24px;box-shadow:0 6px 18px rgba(15,118,110,.06)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+
+  .tombol{display:inline-block;background:var(--utama);color:#fff;border:2px solid var(--utama);padding:11px 22px;border-radius:99px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+  .tombol:hover{background:var(--utama-tua)}
+  .tombol.garis{background:transparent;color:var(--utama)}
+  .tombol.garis:hover{background:#e3f2ee}
+  .aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+  .hero{background:linear-gradient(135deg,#d9f2ea,#fff3d6);border-radius:24px;padding:40px 28px;margin-bottom:24px}
+  .profil{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:center;margin-bottom:24px}
+  .foto{width:100%;max-width:240px;aspect-ratio:1;border-radius:50%;background:var(--utama);color:#fff;display:grid;place-items:center;font-size:3.5rem;font-weight:800;overflow:hidden;border:6px solid #d9f2ea;margin:0 auto}
+  .foto img{width:100%;height:100%;object-fit:cover;grid-area:1/1}
+  .foto span{grid-area:1/1}
+  .label{color:var(--aksen);font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em}
+  blockquote{border-left:4px solid var(--aksen);padding-left:14px;margin-top:14px;font-style:italic;color:var(--redup)}
+
+  .tab{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab button{font:inherit;font-weight:600;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);padding:10px 16px;border-radius:12px;cursor:pointer}
+  .tab button[aria-selected="true"]{background:var(--utama);border-color:var(--utama);color:#fff}
+  .panel[hidden]{display:none}
+
+  .gulir{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:420px}
+  th,td{border:1px solid var(--garis);padding:10px 12px;text-align:left}
+  th{background:#e3f2ee}
+
+  form{display:grid;gap:16px;margin-top:12px}
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label,legend{font-weight:600;font-size:.95rem}
+  input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #b9cfca;border-radius:10px;margin-top:5px;background:#fff;color:var(--teks)}
+  fieldset{border:0}
+  .pilihan{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .pilihan label{border:2px solid var(--garis);border-radius:14px;padding:14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+  .pilihan input,.setuju input{width:auto;margin-top:5px}
+  .pilihan label:has(input:checked){border-color:var(--utama);background:#e3f2ee}
+  .pilihan small{display:block;font-weight:400;color:var(--redup)}
+  .setuju{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+  .darurat{background:#fff4e5;border:1px solid #f5c26b;border-radius:14px;padding:14px 16px}
+  #hasil{margin-top:20px}
+  #hasil[hidden]{display:none}
+  #ringkasan{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--latar);border-radius:10px;padding:14px;margin-top:12px;font-family:inherit}
+
+  footer{background:var(--utama-tua);color:#fff;text-align:center;padding:24px 18px;font-size:.9rem}
+  footer a{color:#fff}
+  @media (max-width:680px){
+    header{position:static}
+    .profil,.dua,.pilihan{grid-template-columns:1fr}
+    .profil{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wadah nav">
+    <a class="logo" href="#beranda">💚 Vivikons</a>
+    <nav aria-label="Menu utama">
+      <a href="#beranda">Beranda</a>
+      <a href="#konseling">Konseling</a>
+      <a href="#psbk">Materi PSBK</a>
+      <a href="#daftar">Jadwal / Pendaftaran</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wadah">
+
+  <!-- ===================== 1. BERANDA ===================== -->
+  <section class="halaman" id="beranda">
+    <div class="hero">
+      <p class="label">Selamat datang di Vivikons 👋</p>
+      <h1>Berani Bercerita,<br>Saling Menghargai</h1>
+      <p>Ruang bimbingan dan konseling online untuk siswa. Pelajari materinya, pilih layanan, dan ceritakan masalahmu dengan aman.</p>
+      <div class="aksi">
+        <a class="tombol" href="#daftar">Daftar Konseling →</a>
+        <a class="tombol garis" href="#konseling">Lihat Materi</a>
+      </div>
+    </div>
+
+    <div class="kartu profil">
+      <div class="foto">
+        <span aria-hidden="true">DN</span>
+        <!-- FOTO: ganti alamat src jika foto disimpan di tempat lain -->
+        <img src="https://devikonseling.github.io/assets/img/devi.jpg" alt="Foto Devi Nur Oktaviani" onerror="this.remove()">
+      </div>
+      <div>
+        <p class="label">Profil Konselor</p>
+        <h2>Devi Nur Oktaviani</h2>
+        <p><strong>Mahasiswa Bimbingan dan Konseling, Universitas PGRI Semarang</strong></p>
+        <p>Saya berkomitmen membantu individu memahami diri, mengelola emosi, dan menemukan keseimbangan hidup. Saya berupaya menciptakan ruang aman agar setiap konseli dapat bercerita tanpa takut dihakimi, terutama dalam bidang pribadi, sosial, belajar, dan karier.</p>
+        <blockquote>“Saya percaya setiap individu memiliki kekuatan untuk pulih, dan tugas saya adalah menemani kamu bercerita.”</blockquote>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="kartu"><h3>🔒 Rahasia</h3><p>Ceritamu dijaga, kecuali ada risiko yang membahayakan dirimu atau orang lain.</p></div>
+      <div class="kartu"><h3>🤝 Sukarela</h3><p>Kamu datang atas kemauan sendiri, tanpa paksaan.</p></div>
+      <div class="kartu"><h3>🌱 Tanpa Menghakimi</h3><p>Kamu didengarkan dan dibantu menemukan jalan keluarmu.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== 2. KONSELING ===================== -->
+  <section class="halaman" id="konseling">
+    <h2>Materi Layanan Konseling</h2>
+    <p class="pengantar">Pilih salah satu layanan untuk membaca pengertian, tujuan, dan tahapannya.</p>
+
+    <div class="tab" role="tablist">
+      <button role="tab" data-panel="k-kelompok" aria-selected="true">👥 Konseling Kelompok</button>
+      <button role="tab" data-panel="k-individu" aria-selected="false">👤 Konseling Individu</button>
+      <button role="tab" data-panel="b-kelompok" aria-selected="false">💬 Bimbingan Kelompok</button>
+      <button role="tab" data-panel="b-klasikal" aria-selected="false">🏫 Bimbingan Klasikal</button>
+    </div>
+
+    <article class="kartu panel" id="k-kelompok">
+      <h2>Konseling Kelompok</h2>
+      <p>Layanan bantuan dalam kelompok kecil (sekitar 2–8 orang) untuk membahas dan menyelesaikan masalah pribadi anggota dengan memanfaatkan dinamika kelompok.</p>
+      <h3>Tujuan</h3>
+      <ul><li>Membantu anggota menyelesaikan masalahnya.</li><li>Melatih berbicara, mendengarkan, dan berempati.</li><li>Menumbuhkan rasa saling mendukung.</li></ul>
+      <h3>Tahapan</h3>
+      <ol><li><strong>Pembentukan:</strong> perkenalan, penjelasan tujuan, asas, dan aturan.</li><li><strong>Peralihan:</strong> memastikan anggota siap dan nyaman.</li><li><strong>Kegiatan:</strong> anggota menyampaikan masalah, memilih, lalu membahasnya bersama.</li><li><strong>Pengakhiran:</strong> menyimpulkan, menyusun rencana tindakan, dan tindak lanjut.</li></ol>
+      <h3>Asas penting</h3>
+      <p>Kerahasiaan, kesukarelaan, keterbukaan, kegiatan, dan kenormatifan.</p>
+    </article>
+
+    <article class="kartu panel" id="k-individu" hidden>
+      <h2>Konseling Individu</h2>
+      <p>Layanan bantuan tatap muka atau daring antara satu konselor dan satu konseli untuk membahas masalah pribadi yang dialami konseli.</p>
+      <h3>Tujuan</h3>
+      <ul><li>Membantu konseli memahami diri dan masalahnya.</li><li>Membantu konseli mengambil keputusan secara mandiri.</li><li>Mendorong perubahan perilaku yang lebih positif.</li></ul>
+      <h3>Tahapan</h3>
+      <ol><li><strong>Awal:</strong> membangun hubungan, menjelaskan asas, dan mengenali masalah.</li><li><strong>Inti:</strong> mendalami masalah dan mencari alternatif penyelesaian.</li><li><strong>Akhir:</strong> menyimpulkan, menyusun rencana tindakan, evaluasi, dan tindak lanjut.</li></ol>
+      <h3>Keterampilan konselor</h3>
+      <p>Attending, empati, refleksi, bertanya terbuka, parafrasa, dan merangkum.</p>
+    </article>
+
+    <article class="kartu panel" id="b-kelompok" hidden>
+      <h2>Bimbingan Kelompok</h2>
+      <p>Layanan dalam kelompok kecil (sekitar 2–10 orang) untuk membahas topik yang berguna bagi anggota. Sifatnya pencegahan dan pengembangan diri.</p>
+      <h3>Tujuan</h3>
+      <ul><li>Menambah wawasan tentang suatu topik.</li><li>Melatih kerja sama dan menyampaikan pendapat.</li><li>Mencegah munculnya masalah.</li></ul>
+      <h3>Tahapan</h3>
+      <ol><li><strong>Pembentukan:</strong> perkenalan dan penjelasan kegiatan.</li><li><strong>Peralihan:</strong> menyiapkan anggota memasuki pembahasan.</li><li><strong>Kegiatan:</strong> diskusi topik, permainan, atau simulasi.</li><li><strong>Pengakhiran:</strong> kesimpulan, kesan, pesan, dan evaluasi.</li></ol>
+      <h3>Contoh topik</h3>
+      <p>Mencegah bullying, mengatur waktu belajar, dan bijak bermedia sosial.</p>
+    </article>
+
+    <article class="kartu panel" id="b-klasikal" hidden>
+      <h2>Bimbingan Klasikal</h2>
+      <p>Layanan yang diberikan kepada seluruh siswa dalam satu kelas secara terjadwal, dengan materi sesuai hasil asesmen kebutuhan siswa.</p>
+      <h3>Tujuan</h3>
+      <ul><li>Membantu siswa mencapai tugas perkembangannya.</li><li>Memberi pemahaman di bidang pribadi, sosial, belajar, dan karier.</li><li>Mencegah timbulnya masalah di kelas.</li></ul>
+      <h3>Tahapan</h3>
+      <ol><li><strong>Pendahuluan:</strong> salam, apersepsi, dan penyampaian tujuan.</li><li><strong>Inti:</strong> penyajian materi, diskusi, tanya jawab, atau permainan.</li><li><strong>Penutup:</strong> kesimpulan, refleksi, evaluasi, dan tindak lanjut.</li></ol>
+      <h3>Media</h3>
+      <p>Salindia, video, poster, lembar kerja, dan kuis.</p>
+    </article>
+
+    <div class="kartu" style="margin-top:20px">
+      <h3>Apa bedanya?</h3>
+      <div class="gulir"><table>
+        <tr><th>Layanan</th><th>Peserta</th><th>Fokus</th></tr>
+        <tr><td>Konseling individu</td><td>1 orang</td><td>Mengentaskan masalah pribadi</td></tr>
+        <tr><td>Konseling kelompok</td><td>± 2–8 orang</td><td>Mengentaskan masalah anggota</td></tr>
+        <tr><td>Bimbingan kelompok</td><td>± 2–10 orang</td><td>Membahas topik, pencegahan</td></tr>
+        <tr><td>Bimbingan klasikal</td><td>Satu kelas</td><td>Pemahaman dan pengembangan</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. MATERI PSBK ===================== -->
+  <section class="halaman" id="psbk">
+    <h2>Materi PSBK</h2>
+    <p class="pengantar">Empat bidang bimbingan: Pribadi, Sosial, Belajar, dan Karier.</p>
+
+    <div class="tab" role="tablist">
+      <button role="tab" data-panel="pribadi" aria-selected="true">🌱 Pribadi</button>
+      <button role="tab" data-panel="sosial" aria-selected="false">🤝 Sosial</button>
+      <button role="tab" data-panel="belajar" aria-selected="false">📚 Belajar</button>
+      <button role="tab" data-panel="karier" aria-selected="false">🎓 Karier</button>
+    </div>
+
+    <article class="kartu panel" id="pribadi">
+      <h2>Bidang Pribadi: Mengenal dan Mengelola Diri</h2>
+      <p>Membantu kamu memahami diri, mengelola emosi, dan membangun percaya diri.</p>
+      <h3>Mengelola emosi</h3>
+      <ol><li>Sadari dan beri nama perasaanmu (marah, sedih, cemas).</li><li>Tarik napas pelan beberapa kali sebelum bertindak.</li><li>Ceritakan kepada orang yang kamu percaya atau tulis di jurnal.</li></ol>
+      <h3>Membangun percaya diri</h3>
+      <ul><li>Catat kelebihan dan keberhasilan kecilmu.</li><li>Kurangi membandingkan diri dengan orang lain.</li><li>Berani mencoba hal baru, selangkah demi selangkah.</li></ul>
+      <p style="margin-top:12px"><strong>Refleksi:</strong> Apa tiga hal yang kamu sukai dari dirimu?</p>
+    </article>
+
+    <article class="kartu panel" id="sosial" hidden>
+      <h2>Bidang Sosial: Berteman dengan Sehat</h2>
+      <p>Membantu kamu menjalin hubungan baik dengan teman, keluarga, dan guru.</p>
+      <h3>Komunikasi yang baik</h3>
+      <ul><li>Dengarkan sampai selesai sebelum menanggapi.</li><li>Gunakan “pesan saya”: <em>“Aku merasa sedih ketika…”</em></li><li>Hargai perbedaan suku, agama, dan kebiasaan.</li></ul>
+      <h3>Stop bullying</h3>
+      <p>Bentuknya bisa verbal, fisik, sosial (mengucilkan), dan siber.</p>
+      <ul><li><strong>Korban:</strong> ceritakan kepada guru atau orang tua. Ini bukan salahmu.</li><li><strong>Saksi:</strong> dampingi temanmu dan laporkan.</li><li><strong>Pelaku:</strong> berhenti, belajar berempati, dan minta maaf.</li></ul>
+      <p style="margin-top:12px"><strong>Refleksi:</strong> Apa yang kamu lakukan jika temanmu diejek?</p>
+    </article>
+
+    <article class="kartu panel" id="belajar" hidden>
+      <h2>Bidang Belajar: Temukan Cara Belajarmu</h2>
+      <p>Membantu kamu mengatur waktu, belajar efektif, dan tetap semangat.</p>
+      <h3>Tips belajar efektif</h3>
+      <ul><li>Buat jadwal belajar harian yang realistis.</li><li>Belajar 25 menit, lalu istirahat 5 menit (teknik Pomodoro).</li><li>Uji diri dengan menjawab soal tanpa melihat catatan.</li><li>Ulangi materi secara berkala, jangan hanya semalam sebelum ujian.</li></ul>
+      <h3>Mengatasi cemas saat ujian</h3>
+      <p>Siapkan diri sejak awal, tidur cukup, tarik napas pelan, dan kerjakan soal yang mudah lebih dulu.</p>
+      <p style="margin-top:12px"><strong>Refleksi:</strong> Kapan dan di mana kamu paling nyaman belajar?</p>
+    </article>
+
+    <article class="kartu panel" id="karier" hidden>
+      <h2>Bidang Karier: Rencanakan Masa Depanmu</h2>
+      <p>Membantu kamu mengenal minat, bakat, cita-cita, dan pilihan studi lanjut.</p>
+      <h3>Langkah merencanakan karier</h3>
+      <ol><li>Kenali minat, bakat, dan nilai yang penting bagimu.</li><li>Cari informasi tentang pekerjaan yang kamu sukai.</li><li>Pelajari jalur pendidikannya.</li><li>Tetapkan target dan rencana cadangan.</li></ol>
+      <h3>Pilihan setelah SMP</h3>
+      <ul><li><strong>SMA:</strong> pendidikan umum, banyak dipilih untuk lanjut kuliah.</li><li><strong>SMK:</strong> keahlian kejuruan, siap kerja dan bisa lanjut kuliah.</li><li><strong>MA:</strong> setara SMA dengan muatan keagamaan Islam yang lebih banyak.</li></ul>
+      <p style="margin-top:12px"><strong>Refleksi:</strong> Apa cita-citamu dan langkah pertama untuk mencapainya?</p>
+    </article>
+  </section>
+
+  <!-- ===================== 4. JADWAL / PENDAFTARAN ===================== -->
+  <section class="halaman" id="daftar">
+    <h2>Jadwal dan Pendaftaran</h2>
+    <p class="pengantar">Tersedia dua bentuk layanan: konseling individu dan konseling kelompok.</p>
+
+    <div class="kartu" style="margin-bottom:20px">
+      <h3>🗓️ Jadwal Layanan (Senin–Jumat)</h3>
+      <div class="gulir"><table>
+        <tr><th>Sesi</th><th>Jam (WIB)</th></tr>
+        <tr><td>Pagi</td><td>08.00–12.00</td></tr>
+        <tr><td>Siang</td><td>13.00–16.00</td></tr>
+      </table></div>
+    </div>
+
+    <div class="kartu">
+      <h3>📝 Formulir Pendaftaran</h3>
+      <p>Tanda * wajib diisi.</p>
+      <form id="formulir">
+        <fieldset>
+          <legend>Bentuk layanan *</legend>
+          <div class="pilihan">
+            <label><input type="radio" name="layanan" value="Konseling Individu" required checked><span>👤 Konseling Individu<small>Kamu dan konselor saja</small></span></label>
+            <label><input type="radio" name="layanan" value="Konseling Kelompok"><span>👥 Konseling Kelompok<small>Bersama beberapa teman</small></span></label>
+          </div>
+        </fieldset>
+
+        <div class="dua">
+          <label>Nama lengkap *<input name="nama" required autocomplete="name"></label>
+          <label>Kelas *<input name="kelas" required placeholder="Contoh: VIII A"></label>
+        </div>
+        <label id="kotak-anggota" hidden>Nama anggota kelompok (jika sudah ada)<textarea name="anggota" rows="2"></textarea></label>
+        <div class="dua">
+          <label>Nomor WhatsApp *<input name="wa" type="tel" required pattern="[0-9+ \-]{9,18}" title="Isi 9–18 angka" placeholder="08xxxxxxxxxx"></label>
+          <label>Topik *
+            <select name="topik" required>
+              <option value="">Pilih topik</option>
+              <option>Pribadi</option><option>Sosial</option><option>Belajar</option><option>Karier</option>
+            </select>
+          </label>
+        </div>
+        <div class="dua">
+          <label>Tanggal *<input name="tanggal" type="date" required></label>
+          <label>Jam *
+            <select name="jam" required>
+              <option value="">Pilih jam</option>
+              <option>08.00–09.00 WIB</option><option>09.00–10.00 WIB</option><option>10.00–11.00 WIB</option><option>11.00–12.00 WIB</option>
+              <option>13.00–14.00 WIB</option><option>14.00–15.00 WIB</option><option>15.00–16.00 WIB</option>
+            </select>
+          </label>
+        </div>
+        <label>Cerita singkat *<textarea name="cerita" rows="4" required maxlength="800"></textarea></label>
+        <label class="setuju"><input type="checkbox" required><span>Saya mendaftar secara sukarela dan memahami bahwa informasi saya dijaga kerahasiaannya, kecuali ada risiko membahayakan diri sendiri atau orang lain. *</span></label>
+        <div><button class="tombol" type="submit">Buat Pendaftaran ✈️</button></div>
+      </form>
+
+      <div id="hasil" hidden tabindex="-1">
+        <h3>Satu langkah lagi!</h3>
+        <p><strong>Pendaftaran belum terkirim.</strong> Tekan “Kirim lewat Email”, lalu tekan tombol kirim di aplikasi emailmu.</p>
+        <pre id="ringkasan"></pre>
+        <div class="aksi">
+          <a class="tombol" id="kirim-email" href="#daftar">Kirim lewat Email</a>
+          <button class="tombol garis" type="button" id="salin">Salin Teks</button>
+        </div>
+        <p id="status" role="status"></p>
+      </div>
+    </div>
+
+    <div class="darurat" style="margin-top:20px">
+      <strong>Sedang dalam bahaya atau tidak aman?</strong> Jangan tunggu jadwal. Segera hubungi orang dewasa terdekat, telepon <a href="tel:129">SAPA 129</a>, WhatsApp <a href="https://wa.me/628111129129">08111-129-129</a>, atau darurat <a href="tel:112">112</a>.
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 Vivikons · Devi Nur Oktaviani<br>
+  Email konselor: <a id="email-footer" href="#"></a>
+</footer>
+
+<script>
+  // ===== PENGATURAN: ganti email konselor di sini =====
+  const EMAIL_KONSELOR = "vianinoor@gmail.com";
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+
+  const footerEmail = $("#email-footer");
+  footerEmail.textContent = EMAIL_KONSELOR;
+  footerEmail.href = "mailto:" + EMAIL_KONSELOR;
+
+  // Perpindahan menu
+  function tampilkan() {
+    const id = location.hash.slice(1);
+    const halaman = document.getElementById(id);
+    const aktif = halaman && halaman.classList.contains("halaman") ? id : "beranda";
+    $$(".halaman").forEach(h => h.classList.toggle("aktif", h.id === aktif));
+    $$("nav a").forEach(a => a.classList.toggle("aktif", a.hash === "#" + aktif));
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  window.addEventListener("hashchange", tampilkan);
+  tampilkan();
+
+  // Tab materi
+  $$(".tab button").forEach(tombol => tombol.addEventListener("click", () => {
+    tombol.parentElement.querySelectorAll("button").forEach(b => {
+      b.setAttribute("aria-selected", b === tombol);
+      document.getElementById(b.dataset.panel).hidden = b !== tombol;
+    });
+  }));
+
+  // Formulir
+  const form = $("#formulir");
+  const tanggal = form.elements.tanggal;
+  const sekarang = new Date();
+  tanggal.min = new Date(sekarang - sekarang.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  tanggal.addEventListener("input", () => {
+    const hari = new Date(tanggal.value + "T00:00:00").getDay();
+    tanggal.setCustomValidity(hari === 0 || hari === 6 ? "Pilih hari Senin sampai Jumat." : "");
+    tanggal.reportValidity();
+  });
+
+  form.addEventListener("change", () => {
+    $("#kotak-anggota").hidden = form.elements.layanan.value !== "Konseling Kelompok";
+    $("#hasil").hidden = true;
+  });
+  form.addEventListener("input", () => $("#hasil").hidden = true);
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    const baris = [
+      "PENDAFTARAN KONSELING",
+      "Layanan : " + d.layanan,
+      "Nama    : " + d.nama,
+      "Kelas   : " + d.kelas,
+      "WhatsApp: " + d.wa,
+      "Topik   : " + d.topik,
+      "Tanggal : " + d.tanggal,
+      "Jam     : " + d.jam
+    ];
+    if (d.layanan === "Konseling Kelompok" && d.anggota) baris.push("Anggota : " + d.anggota);
+    baris.push("Cerita  : " + d.cerita);
+    const teks = baris.join("\n");
+
+    $("#ringkasan").textContent = teks;
+    $("#kirim-email").href = "mailto:" + EMAIL_KONSELOR +
+      "?subject=" + encodeURIComponent("Pendaftaran " + d.layanan + " - " + d.nama) +
+      "&body=" + encodeURIComponent(teks);
+    $("#status").textContent = "";
+    $("#hasil").hidden = false;
+    $("#hasil").focus();
+  });
+
+  $("#salin").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("#ringkasan").textContent);
+      $("#status").textContent = "Teks disalin. Kirimkan ke " + EMAIL_KONSELOR;
+    } catch {
+      $("#status").textContent = "Tidak bisa menyalin otomatis. Blok teks di atas lalu salin.";
+    }
+  });
+</script>
+</body>
+</html>
